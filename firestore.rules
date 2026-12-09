@@ -13,8 +13,17 @@ service cloud.firestore {
     }
 
     match /productos/{productoId} {
+      function soloDescuentaStock() {
+        return estaLogueado()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+          && request.resource.data.stock is int
+          && request.resource.data.stock >= 0
+          && request.resource.data.stock < resource.data.stock;
+      }
+
       allow read: if true;
-      allow write: if esAdmin();
+      allow create, delete: if esAdmin();
+      allow update: if esAdmin() || soloDescuentaStock();
     }
 
     match /usuarios/{uid} {

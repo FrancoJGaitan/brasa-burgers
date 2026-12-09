@@ -34,6 +34,7 @@ Las contraseñas las envío junto con la entrega, para no publicarlas en el repo
 - Se guarda en `localStorage`, así que se conserva al recargar la página, y se sincroniza entre pestañas abiertas.
 - El `CartWidget` de la barra de navegación se actualiza en tiempo real.
 - **Compra simulada:** sin sesión, el botón lleva a `/login`; con sesión, guarda la orden en la colección `ordenes`, muestra su ID y vacía el carrito.
+- La orden se crea dentro de una **transacción de Firestore** que además descuenta el stock de cada producto, de modo que dos compras simultáneas no pueden vender más unidades de las que hay.
 - Antes de confirmar la compra se vuelve a consultar cada producto en Firestore: si cambió el precio, bajó el stock o el producto se eliminó, el carrito se actualiza y se avisa al usuario en lugar de registrar una orden con datos viejos.
 
 ### Usuarios y roles
@@ -119,7 +120,7 @@ src/
 | `usuarios` | Un documento por usuario (ID = UID) con `nombre`, `email` y `rol` |
 | `ordenes` | `comprador`, `items`, `total`, `estado` y `fecha` de cada compra |
 
-Las reglas de seguridad están en [`firestore.rules`](firestore.rules): cualquiera puede leer productos, solo un admin puede modificarlos, y cada usuario solo puede crear órdenes a su nombre.
+Las reglas de seguridad están en [`firestore.rules`](firestore.rules): cualquiera puede leer productos, solo un admin puede crearlos, editarlos o eliminarlos, un cliente con sesión únicamente puede descontar stock (al comprar), y cada usuario solo puede crear órdenes a su nombre.
 
 ## Ejecución local
 
