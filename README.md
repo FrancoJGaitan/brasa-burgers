@@ -23,7 +23,7 @@ Tienda online de una hamburguesería hecha como proyecto final del curso de Reac
 - **Autenticación**: registro, inicio de sesión y cierre de sesión (que vacía el carrito), con los errores de Firebase traducidos al español.
 - **Perfil** (`/perfil`, protegido) con email, rol y UID.
 - **Gestión** (`/alta`, solo para el rol `admin`): un único formulario para crear y editar productos, con validaciones, imagen por URL o subida a ImgBB y un modal de confirmación antes de eliminar.
-- **Footer** con la información de la tienda y el equipo, que se lee de la colección `equipo` (si está vacía o falla la consulta, usa un equipo de respaldo).
+- **Footer** con la información de contacto y el horario de la tienda.
 
 ## Estructura
 
@@ -32,7 +32,7 @@ scripts/seed.js        Carga inicial de Firestore
 src/
   components/          Componentes reutilizables (Layout, Nav, CartWidget, Item, ...)
   context/             CartContext, AuthContext y sus Providers
-  data/                Productos, equipo, categorías e info de la tienda
+  data/                Productos, categorías e info de la tienda
   firebase/config.js   Inicialización de Firebase
   hooks/               useCart, useAuth, useCerrarSesion, catálogo y búsqueda
   pages/               Páginas de cada ruta
@@ -81,7 +81,7 @@ npm install
 npm run seed
 ```
 
-El script carga 14 productos en `productos` y el equipo en `equipo`. Los productos tienen IDs fijos, así que correrlo de nuevo actualiza los mismos documentos y no duplica nada. Los datos están en `src/data` y la app también los usa (por ejemplo, el equipo de respaldo del footer).
+El script carga 14 productos en la colección `productos`. Tienen IDs fijos, así que correrlo de nuevo actualiza los mismos documentos y no duplica nada. Los datos están en `src/data/productos.js`.
 
 ## 4. Asignarte el rol admin
 
@@ -117,7 +117,7 @@ Hay que correrlo antes de publicar las reglas de Firestore, igual que el seed.
 
 El modo de prueba de Firestore vence a los 30 días. Cuando termines de cargar los datos y de asignarte el rol admin, copiá el contenido de [`firestore.rules`](firestore.rules) en **Firestore → Reglas** y publicalo. Con esas reglas:
 
-- Cualquiera puede leer `productos` y `equipo`, pero solo un admin puede modificarlos.
+- Cualquiera puede leer `productos`, pero solo un admin puede modificarlos.
 - Cada usuario puede leer su documento de `usuarios` y crearlo únicamente con rol `cliente`.
 - Las órdenes solo las puede crear un usuario logueado a su nombre.
 

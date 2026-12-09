@@ -1,6 +1,5 @@
 import { initializeApp } from 'firebase/app'
 import { doc, getFirestore, setDoc, terminate, writeBatch } from 'firebase/firestore'
-import { EQUIPO_RESPALDO } from '../src/data/equipo.js'
 import { PRODUCTOS } from '../src/data/productos.js'
 
 const VARIABLES_REQUERIDAS = [
@@ -48,7 +47,6 @@ const ejecutar = async () => {
   try {
     escribir(`Poblando Firestore del proyecto "${process.env.VITE_FIREBASE_PROJECT_ID}"...`)
     await cargarColeccion(db, 'productos', PRODUCTOS)
-    await cargarColeccion(db, 'equipo', EQUIPO_RESPALDO)
 
     const uidAdmin = obtenerUidAdmin()
     if (uidAdmin) {

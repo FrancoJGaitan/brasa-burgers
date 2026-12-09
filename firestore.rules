@@ -17,11 +17,6 @@ service cloud.firestore {
       allow write: if esAdmin();
     }
 
-    match /equipo/{integranteId} {
-      allow read: if true;
-      allow write: if esAdmin();
-    }
-
     match /usuarios/{uid} {
       allow read: if estaLogueado() && (request.auth.uid == uid || esAdmin());
       allow create: if estaLogueado() && request.auth.uid == uid && request.resource.data.rol == 'cliente';
