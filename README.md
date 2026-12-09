@@ -30,9 +30,11 @@ Las contraseñas las envío junto con la entrega, para no publicarlas en el repo
 
 ### Carrito
 - `CartContext` con `addToCart`, `removeItem`, `clearCart`, `isInCart`, cantidad por producto, cantidad total y monto total.
-- Se guarda en `localStorage`, así que se conserva al recargar la página.
+- La lógica vive en un reducer puro (`src/utils/carrito.js`), cubierto por tests unitarios.
+- Se guarda en `localStorage`, así que se conserva al recargar la página, y se sincroniza entre pestañas abiertas.
 - El `CartWidget` de la barra de navegación se actualiza en tiempo real.
 - **Compra simulada:** sin sesión, el botón lleva a `/login`; con sesión, guarda la orden en la colección `ordenes`, muestra su ID y vacía el carrito.
+- Antes de confirmar la compra se vuelve a consultar cada producto en Firestore: si cambió el precio, bajó el stock o el producto se eliminó, el carrito se actualiza y se avisa al usuario en lugar de registrar una orden con datos viejos.
 
 ### Usuarios y roles
 - Registro, inicio y cierre de sesión con **Firebase Authentication** (email y contraseña).
@@ -59,6 +61,7 @@ Las dos usan el componente `ProtectedRoute`. Sin sesión redirige a `/login`, y 
 
 ### Experiencia de usuario
 - Spinners durante las cargas y mensajes de error con opción de **reintentar**.
+- Un `ErrorBoundary` evita la pantalla en blanco si una página falla al renderizar.
 - Notificaciones con **React-Toastify**.
 - Títulos y meta descripción por página con **React Helmet Async** (componente `Seo` reutilizable).
 - Imagen de respaldo cuando una imagen no carga.
@@ -76,7 +79,7 @@ Las dos usan el componente `ProtectedRoute`. Sin sesión redirige a `/login`, y 
 | Datos y usuarios | Firebase Authentication y Cloud Firestore |
 | UX | React-Toastify, React Helmet Async |
 | Imágenes | API de ImgBB |
-| Calidad | oxlint |
+| Calidad | oxlint, tests unitarios con el test runner de Node |
 | Deploy | Vercel |
 
 ## Arquitectura
@@ -95,6 +98,7 @@ HelmetProvider > BrowserRouter > AuthProvider > CartProvider > App
 scripts/
   seed.js              Carga inicial de productos y asignación del rol admin
   crear-usuarios.js    Crea las cuentas de prueba
+tests/                 Tests unitarios (node --test)
 src/
   components/          Componentes reutilizables (Layout, Nav, CartWidget, Item, ProtectedRoute, ...)
   context/             CartContext y AuthContext, cada uno separado de su Provider
@@ -104,7 +108,7 @@ src/
   pages/               Una página por ruta
   services/            Acceso a Firestore (productos, usuarios, órdenes) e ImgBB
   styles/              global.css y styled-components compartidos
-  utils/               Formato de precios en ARS, normalización de texto, validaciones y errores
+  utils/               Reducer del carrito, formato de precios en ARS, texto, validaciones y errores
 ```
 
 ### Colecciones de Firestore
@@ -141,6 +145,7 @@ Requisitos: Node.js 20.6 o superior y un proyecto de Firebase con Firestore y Au
 | `npm run build` | Build de producción en `dist/` |
 | `npm run preview` | Sirve el build de producción |
 | `npm run lint` | Análisis estático con oxlint |
+| `npm test` | Tests unitarios de la lógica del carrito, las validaciones y las utilidades |
 | `npm run seed` | Carga los productos (con `-- --admin=UID` asigna el rol admin a ese usuario) |
 | `npm run usuarios` | Crea las cuentas de prueba definidas en `.env` |
 

@@ -11,7 +11,9 @@ import Seo from '../components/Seo'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
 import { crearOrden } from '../services/ordenes'
+import { obtenerProductosPorIds } from '../services/productos'
 import { Precio, SeccionPagina, TextoSuave, TituloSeccion } from '../styles/componentes'
+import { calcularMontoTotal, conciliarConCatalogo } from '../utils/carrito'
 import { traducirErrorFirebase } from '../utils/erroresFirebase'
 import { formatearPrecio } from '../utils/formatoPrecio'
 
@@ -23,12 +25,13 @@ const Miniatura = styled(ImagenConRespaldo)`
 `
 
 const Carrito = () => {
-  const { items, actualizarCantidad, removeItem, clearCart, cantidadTotal, montoTotal } = useCart()
+  const { items, actualizarCantidad, removeItem, clearCart, reemplazarItems, cantidadTotal, montoTotal } = useCart()
   const { usuario } = useAuth()
   const navigate = useNavigate()
   const [procesando, setProcesando] = useState(false)
   const [ordenId, setOrdenId] = useState(null)
   const [confirmarVaciado, setConfirmarVaciado] = useState(false)
+  const [avisos, setAvisos] = useState([])
 
   const finalizarCompra = async () => {
     if (!usuario) {
@@ -38,16 +41,25 @@ const Carrito = () => {
     }
     setProcesando(true)
     try {
+      const productosActuales = await obtenerProductosPorIds(items.map((item) => item.id))
+      const conciliacion = conciliarConCatalogo(items, productosActuales)
+      if (conciliacion.cambios.length > 0) {
+        reemplazarItems(conciliacion.items)
+        setAvisos(conciliacion.cambios)
+        toast.warn('Actualizamos tu carrito. Revisalo antes de confirmar la compra.')
+        return
+      }
+      setAvisos([])
       const id = await crearOrden({
         comprador: { uid: usuario.uid, email: usuario.email, nombre: usuario.nombre },
-        items: items.map(({ id: idProducto, nombre, precio, cantidad }) => ({
+        items: conciliacion.items.map(({ id: idProducto, nombre, precio, cantidad }) => ({
           id: idProducto,
           nombre,
           precio,
           cantidad,
           subtotal: precio * cantidad,
         })),
-        total: montoTotal,
+        total: calcularMontoTotal(conciliacion.items),
       })
       setOrdenId(id)
       clearCart()
@@ -69,6 +81,19 @@ const Carrito = () => {
     removeItem(item.id)
     toast.info(`Quitaste ${item.nombre} del carrito.`)
   }
+
+  const alertaAvisos = avisos.length > 0 && (
+    <Alert variant="warning" className="text-start" role="alert" dismissible onClose={() => setAvisos([])}>
+      <Alert.Heading as="h2" className="h6">
+        Actualizamos tu carrito con los datos más recientes
+      </Alert.Heading>
+      <ul className="mb-0">
+        {avisos.map((aviso) => (
+          <li key={aviso.id}>{aviso.mensaje}</li>
+        ))}
+      </ul>
+    </Alert>
+  )
 
   if (ordenId) {
     return (
@@ -96,6 +121,7 @@ const Carrito = () => {
       <Container>
         <Seo titulo="Carrito" />
         <SeccionPagina className="text-center">
+          {alertaAvisos}
           <h1>Tu carrito está vacío</h1>
           <TextoSuave className="fs-5">Todavía no agregaste productos. ¡El menú te está esperando!</TextoSuave>
           <Button as={Link} to="/productos" variant="primary">
@@ -111,6 +137,7 @@ const Carrito = () => {
       <Seo titulo="Carrito" />
       <SeccionPagina>
         <TituloSeccion as="h1">Tu carrito</TituloSeccion>
+        {alertaAvisos}
         <Row className="g-4">
           <Col lg={8}>
             <ListGroup as="ul" className="shadow-sm" aria-label="Productos en el carrito">

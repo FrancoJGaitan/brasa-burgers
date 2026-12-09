@@ -14,8 +14,7 @@ import { useProducto } from '../hooks/useProducto'
 import { EtiquetaCategoria, MarcoImagen, Precio, SeccionPagina, TextoSuave } from '../styles/componentes'
 import { formatearPrecio } from '../utils/formatoPrecio'
 
-const DetalleProducto = () => {
-  const { id } = useParams()
+const ContenidoDetalle = ({ id }) => {
   const { datos: producto, cargando, error, reintentar } = useProducto(id)
   const { addToCart, obtenerCantidadProducto } = useCart()
   const [cantidad, setCantidad] = useState(1)
@@ -114,6 +113,11 @@ const DetalleProducto = () => {
       </SeccionPagina>
     </Container>
   )
+}
+
+const DetalleProducto = () => {
+  const { id } = useParams()
+  return <ContenidoDetalle key={id} id={id} />
 }
 
 export default DetalleProducto

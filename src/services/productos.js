@@ -51,6 +51,8 @@ export const obtenerProductoPorId = async (id) => {
   return documento.exists() ? mapearProducto(documento) : null
 }
 
+export const obtenerProductosPorIds = (ids) => Promise.all(ids.map(obtenerProductoPorId))
+
 export const crearProducto = async (datos) => {
   const referencia = await addDoc(coleccionProductos, datos)
   return referencia.id
