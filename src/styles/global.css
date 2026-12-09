@@ -1,0 +1,89 @@
+:root {
+  --brasa-naranja: #e85d04;
+  --brasa-naranja-oscuro: #c44d02;
+  --brasa-carbon: #1b1b1b;
+  --brasa-crema: #fdf8f2;
+  --brasa-tostado: #f4ede4;
+  --brasa-texto-suave: #6c5f53;
+  --bs-primary: #e85d04;
+  --bs-primary-rgb: 232, 93, 4;
+  --bs-link-color: #c44d02;
+  --bs-link-color-rgb: 196, 77, 2;
+  --bs-link-hover-color: #9a3c02;
+  --bs-link-hover-color-rgb: 154, 60, 2;
+  --bs-body-bg: #fdf8f2;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--brasa-crema);
+  color: var(--brasa-carbon);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brasa-naranja);
+  --bs-btn-border-color: var(--brasa-naranja);
+  --bs-btn-hover-bg: var(--brasa-naranja-oscuro);
+  --bs-btn-hover-border-color: var(--brasa-naranja-oscuro);
+  --bs-btn-active-bg: var(--brasa-naranja-oscuro);
+  --bs-btn-active-border-color: var(--brasa-naranja-oscuro);
+  --bs-btn-disabled-bg: var(--brasa-naranja);
+  --bs-btn-disabled-border-color: var(--brasa-naranja);
+  --bs-btn-focus-shadow-rgb: 232, 93, 4;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brasa-naranja-oscuro);
+  --bs-btn-border-color: var(--brasa-naranja);
+  --bs-btn-hover-bg: var(--brasa-naranja);
+  --bs-btn-hover-border-color: var(--brasa-naranja);
+  --bs-btn-active-bg: var(--brasa-naranja-oscuro);
+  --bs-btn-active-border-color: var(--brasa-naranja-oscuro);
+  --bs-btn-disabled-color: var(--brasa-naranja);
+  --bs-btn-disabled-border-color: var(--brasa-naranja);
+  --bs-btn-focus-shadow-rgb: 232, 93, 4;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--brasa-naranja);
+  box-shadow: 0 0 0 0.25rem rgba(232, 93, 4, 0.2);
+}
+
+.form-check-input:checked {
+  background-color: var(--brasa-naranja);
+  border-color: var(--brasa-naranja);
+}
+
+.navbar .nav-link.active {
+  color: var(--brasa-naranja) !important;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(232, 93, 4, 0.5);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
